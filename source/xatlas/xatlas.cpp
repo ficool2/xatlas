@@ -3277,22 +3277,22 @@ private:
 					return;
 				// Look for a task in any of the groups and run it.
 				TaskGroup *group = nullptr;
-				Task *task = nullptr;
+				Task task = { nullptr, nullptr };
 				for (uint32_t i = 0; i < scheduler->m_maxGroups; i++) {
 					group = &scheduler->m_groups[i];
 					if (group->free || group->ref == 0)
 						continue;
 					group->queueLock.lock();
 					if (group->queueHead < group->queue.size()) {
-						task = &group->queue[group->queueHead++];
+						task = group->queue[group->queueHead++];
 						group->queueLock.unlock();
 						break;
 					}
 					group->queueLock.unlock();
 				}
-				if (!task)
+				if (!task.func)
 					break;
-				task->func(group->userData, task->userData);
+				task.func(group->userData, task.userData);
 				group->ref--;
 			}
 		}
